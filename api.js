@@ -37,6 +37,9 @@
       setTimeout(function () { api._habis = false; }, 1000);
     },
 
+    // mahasiswa: aktif/nonaktifkan profil publik sendiri; hasil {ok, data:{publik, slug}}
+    profilPublik: function (aktif) { return api.req('PUT', '/saya/publik', { publik: !!aktif }); },
+
     kosongkan: function () { Object.keys(dataset).forEach(function (tb) { dataset[tb].data = []; }); },
 
     // baca satu tabel penuh (halaman 1000 baris); 403/404 = tabel tidak boleh dibaca peran ini -> kosong

@@ -2,7 +2,7 @@
 // MODE DEVELOP: 2 record per tabel (pengguna: 3, satu per peran). Naikkan datasetVersi bila skema berubah.
 // pengguna = akun dan peran login (auth.js, appAkses di config.js); peserta_id menautkan akun mahasiswa ke peserta.
 // Relasi: modul -> bagian. soal dan hasil -> ujian. hasil dan sertifikat -> peserta dan ujian.
-var datasetVersi = "2026-12-11b";
+var datasetVersi = "2026-12-11c";
 
 var dataset = {
   // pengguna: login multi peran (admin | dosen | mahasiswa); peserta_id kosong untuk non-mahasiswa.
@@ -21,8 +21,9 @@ var dataset = {
     ["M01", "Kontrak Kuliah dan Pengantar Pemrograman Berorientasi Objek", 1, 1, 100, "Kontrak kuliah, RPS 16 pertemuan, alasan OOP menjadi standar industri, dan persiapan proyek payung pbo-lab.", "Terbit"],
     ["M05", "Pewarisan dan Polimorfisme", 2, 5, 100, "Inheritance, method overriding, super, dan polimorfisme.", "Draft"]]),
 
-  peserta: _T("nim|nama|email|status:option:Aktif,Nonaktif", [
-    ["2026001", "Budi Santoso", "budi@example.com", "Aktif"], ["2026002", "Ani Wijaya", "ani@example.com", "Aktif"]]),
+  // slug dan publik: profil publik (verifikasi.html?profil=slug); diaktifkan peserta lewat PUT /saya/publik atau diedit admin
+  peserta: _T("nim|nama|email|slug|publik:option:Tidak,Ya|status:option:Aktif,Nonaktif", [
+    ["2026001", "Budi Santoso", "budi@example.com", "", "Tidak", "Aktif"], ["2026002", "Ani Wijaya", "ani@example.com", "", "Tidak", "Aktif"]]),
 
   // ujian: alur Draft > Dibuka > Selesai; penilaian otomatis belum ada di kit (nilai diisi di tabel hasil)
   ujian: _T("kode|nama|jenis:option:UTS,UAS|mulai:date|passing:number|status:option:Draft,Dibuka,Selesai", [

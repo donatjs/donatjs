@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="description" content="OCW-PBO: open courseware Pemrograman Berorientasi Objek berbasis DonatJS (mode dataset)">
+<title>OCW-PBO - Open Courseware Pemrograman Berorientasi Objek</title>
+
+<!-- PWA / perangkat -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="OCW-PBO">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="msapplication-TileImage" content="pwa/icons/icon-144x144.png">
+<meta name="msapplication-TileColor" content="#386CC1">
+<meta name="theme-color" content="#164391">
+<link rel="apple-touch-icon" href="https://donat.id/pwa/icons/icon-152x152.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M 6 17 L 2 17 L 2 12 C 2 -2 22 -2 22 12 C 22 20 14 22 12 22 L 7 22 L 7 12 C 7 5 17 5 17 12 C 17 15 14 17 12 17 L 11 17 L 11 14 L 12 14 C 13 14 14 13 14 12 C 14 9 10 9 10 12 L 10 19 L 12 19 C 14 19 19 17 19 12 C 19 2 5 2 5 12 L 5 14 L 6 14 Z'/%3E%3C/svg%3E">
+
+<!-- Gaya: pustaka dulu, gaya aplikasi terakhir -->
+<link rel="stylesheet" href="https://kit.donat.id/svg/svg.css?v=2026-11-30b">
+<link rel="stylesheet" href="https://kit.donat.id/donat/donat.css?v=2026-11-30b">
+<link rel="stylesheet" href="https://kit.donat.id/donat/tabs.css?v=2026-11-30b">
+<link rel="stylesheet" href="https://kit.donat.id/style.css?v=2026-11-30b">
+<!-- cetak.css sengaja setelah style.css (@page bernama dok) -->
+<link rel="stylesheet" href="https://kit.donat.id/cetak/cetak.css?v=2026-11-30b">
+</head>
+<body>
+
+<div id="modal" class="hide depan"></div>
+<div id="bawah" class="toast hide">info</div>
+
+<div id="menu" class="menu" tabindex="0">
+<div class="sidebar-header">
+<div class="logo"><img data-src="?donat/80x80" alt="Donat"></div>
+<p>OCW-PBO</p>
+</div>
+<!-- menu.js mengisi menu utama dari menuData (config.js) -->
+<ul id="leftmenu">
+</ul>
+<div class="sidebar-footer">Open Courseware PBO<br>Dibangun dengan DonatJS (mode dataset)</div>
+</div>
+
+<div id="panel-container"></div>
+<div id="main" class="main">
+<div id="header" class="header"></div>
+<main><div id="content" class="content"></div></main>
+<div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div>
+</div>
+
+<!-- Kerangka DonatJS dari kit bersama -->
+<script src="https://kit.donat.id/donat/donat.js?v=2026-11-30b" defer></script>
+<script src="https://kit.donat.id/dataset.js?v=2026-11-30b" defer></script>
+<!-- Data aplikasi: ocw.data.js = skema dan isi tabel; config.js = identitas, halaman, hitungan, cetak, laporan, beranda, menu -->
+<script src="ocw.data.js?v=2026-11-30b" defer></script>
+<script src="config.js?v=2026-11-30b" defer></script>
+<script src="https://kit.donat.id/svg/svg.data.js?v=2026-11-30b" defer></script>
+<!-- Router dan ikon -->
+<script src="https://kit.donat.id/script.js?v=2026-11-30b" defer></script>
+<script src="https://kit.donat.id/svg/svg.js?v=2026-11-30b" defer></script>
+<!-- Komponen bersama (urutan penting: app.js, hitung.js sebelum crud.js) -->
+<script src="https://kit.donat.id/app.js?v=2026-11-30b" defer></script>
+<script src="https://kit.donat.id/hitung.js?v=2026-11-30b" defer></script>
+<!-- Modul halaman -->
+<script src="https://kit.donat.id/crud.js?v=2026-11-30b" defer></script>
+<script src="https://kit.donat.id/cetak/cetak.js?v=2026-11-30b" defer></script>
+<script src="https://kit.donat.id/laporan.js?v=2026-11-30b" defer></script>
+<script src="https://kit.donat.id/beranda.js?v=2026-11-30b" defer></script>
+<script src="https://kit.donat.id/notif.js?v=2026-11-30b" defer></script>
+<!-- Menu sidebar -->
+<script src="https://kit.donat.id/menu.js?v=2026-11-30b" defer></script>
+</body>
+</html>

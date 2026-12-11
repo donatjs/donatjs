@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Backup dan Restore - OCW-PBO</title>
+<style>
+:root{--bg:#eef1f6;--kertas:#fff;--teks:#16202e;--redup:#5a677b;--garis:#d3d9e4;--merek:#164391;--sah:#1b7445;--bahaya:#a8261d}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1522;--kertas:#162033;--teks:#e8edf5;--redup:#9aa8bd;--garis:#2a3850;--merek:#8fb2f0;--sah:#5ccf8f;--bahaya:#ff8f86}}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--teks);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 1rem env(safe-area-inset-bottom)}
+main{max-width:38rem;margin:0 auto;padding:2.5rem 0 3rem}
+.merek{color:var(--merek);font-weight:600;margin:0 0 1.5rem}
+h1{font:600 1.65rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:0 0 .5rem}
+h2{font-size:1.1rem;margin:0 0 .5rem}
+.kartu{background:var(--kertas);border:1px solid var(--garis);border-radius:.25rem;padding:1.25rem 1.5rem;margin-top:1.25rem}
+.kartu.bahaya{border-left:.4rem solid var(--bahaya)}
+p{margin:.5rem 0}.redup{color:var(--redup);font-size:.92rem}
+label{display:block;margin-top:.75rem;font-weight:600}
+input[type=email],input[type=password],input[type=file],input[type=text]{width:100%;font:inherit;padding:.6rem .75rem;border:1px solid var(--garis);border-radius:.25rem;background:var(--bg);color:var(--teks)}
+.cek{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;margin-top:.75rem}
+.cek input{margin-top:.35rem}
+button{font:inherit;font-weight:600;padding:.6rem 1rem;border:0;border-radius:.25rem;background:var(--merek);color:var(--kertas);cursor:pointer;margin-top:.9rem}
+button.bahaya{background:var(--bahaya);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:var(--merek)}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--merek);outline-offset:2px}
+#status{margin-top:1.25rem;padding:.75rem 1rem;border-radius:.25rem;border:1px solid var(--garis);background:var(--kertas);display:none;overflow-wrap:anywhere}
+#status.ok{border-color:var(--sah);color:var(--sah)}
+#status.gagal{border-color:var(--bahaya);color:var(--bahaya)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<p class="merek">OCW-PBO</p>
+<h1>Backup dan restore database</h1>
+<p class="redup">Khusus akun berperan admin. Backup berisi seluruh tabel termasuk hash sandi, jadi simpan berkasnya seperti rahasia.</p>
+
+<section class="kartu" id="k-masuk">
+  <h2>Masuk</h2>
+  <form id="f-masuk">
+    <label for="email">Email admin</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="sandi">Password</label>
+    <input id="sandi" type="password" autocomplete="current-password" required>
+    <button type="submit" id="b-masuk">Masuk</button>
+  </form>
+</section>
+
+<div id="panel" class="hide">
+  <section class="kartu">
+    <h2>Backup</h2>
+    <p class="redup">Mengunduh seluruh skema dan data sebagai satu berkas JSON.</p>
+    <button type="button" id="b-backup">Unduh backup</button>
+  </section>
+
+  <section class="kartu bahaya">
+    <h2>Restore</h2>
+    <p><strong>Menimpa seluruh isi database.</strong> Semua tabel yang ada dihapus lalu dibuat ulang dari berkas backup. Sebelum memulihkan, halaman ini otomatis mengunduh backup pengaman dari kondisi saat ini.</p>
+    <label for="berkas">Berkas backup (.json)</label>
+    <input id="berkas" type="file" accept="application/json,.json">
+    <p class="redup" id="ringkas"></p>
+    <label class="cek"><input type="checkbox" id="paham"> <span>Saya paham seluruh data saat ini akan diganti.</span></label>
+    <button type="button" class="bahaya" id="b-restore" disabled>Pulihkan database</button>
+  </section>
+
+  <p><button type="button" id="b-keluar">Keluar</button></p>
+</div>
+
+<div id="status" role="status" aria-live="polite"></div>
+<p class="redup" style="margin-top:2rem"><a href="index.html">Kembali ke aplikasi</a></p>
+</main>
+<script>
+// Alamat API (harus sama dengan appDb.apiUrl di config.js)
+var API = "https://ocwapi.donat.id";
+var token = "";   // hanya di memori; hilang saat halaman ditutup
+var isi = null;   // objek backup yang dipilih
+
+function $(id) { return document.getElementById(id); }
+function info(teks, kelas) { var s = $("status"); s.textContent = teks; s.className = kelas || ""; s.style.display = "block"; }
+
+async function panggil(method, path, body) {
+  var h = {};
+  if (token) h.Authorization = "Bearer " + token;
+  if (body !== undefined) h["Content-Type"] = "application/json";
+  try { return await fetch(API + path, { method: method, headers: h, body: body }); }
+  catch (e) { return null; }
+}
+async function galat(res) {
+  if (!res) return "Tidak dapat terhubung ke server";
+  try { var j = await res.json(); return (j && j.error) || ("Gagal (" + res.status + ")"); } catch (e) { return "Gagal (" + res.status + ")"; }
+}
+function simpanBerkas(blob, nama) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
+function namaDari(res, cadangan) {
+  var m = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "");
+  return m ? m[1] : cadangan;
+}
+
+$("f-masuk").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  $("b-masuk").disabled = true; info("Memeriksa akun…");
+  var res = await panggil("POST", "/auth/login", JSON.stringify({ email: $("email").value.trim().toLowerCase(), password: $("sandi").value }));
+  $("b-masuk").disabled = false;
+  if (!res || !res.ok) { info(await galat(res), "gagal"); return; }
+  var j = await res.json();
+  if (!j.data || !j.data.user || j.data.user.peran !== "admin") { info("Akun ini bukan admin.", "gagal"); return; }
+  token = j.data.token; $("sandi").value = "";
+  $("k-masuk").classList.add("hide"); $("panel").classList.remove("hide");
+  info("Masuk sebagai " + j.data.user.email + ".", "ok");
+});
+
+$("b-backup").addEventListener("click", async function () {
+  var b = $("b-backup"); b.disabled = true; info("Membuat backup…");
+  var res = await panggil("GET", "/backup");
+  b.disabled = false;
+  if (!res || !res.ok) { info(await galat(res), "gagal"); return; }
+  var blob = await res.blob();
+  simpanBerkas(blob, namaDari(res, "backup-ocw.json"));
+  info("Backup selesai diunduh (" + Math.round(blob.size / 1024) + " KB).", "ok");
+});
+
+$("berkas").addEventListener("change", async function () {
+  isi = null; $("ringkas").textContent = ""; $("b-restore").disabled = true;
+  var f = this.files[0]; if (!f) return;
+  try {
+    var j = JSON.parse(await f.text());
+    if (!j || j.versi !== 1 || !j.skema || !j.data) throw new Error("bukan berkas backup OCW");
+    isi = j;
+    var n = Object.keys(j.data).reduce(function (a, k) { return a + j.data[k].length; }, 0);
+    $("ringkas").textContent = "Backup tertanggal " + (j.dibuat || "?") + ": " + j.skema.tabel.length + " tabel, " + n + " baris.";
+    $("b-restore").disabled = !$("paham").checked;
+  } catch (e) { info("Berkas tidak valid: " + e.message, "gagal"); }
+});
+$("paham").addEventListener("change", function () { $("b-restore").disabled = !(isi && this.checked); });
+
+$("b-restore").addEventListener("click", async function () {
+  if (!isi) return;
+  var b = this; b.disabled = true;
+  info("Mengunduh backup pengaman dari kondisi saat ini…");
+  var aman = await panggil("GET", "/backup");
+  if (!aman || !aman.ok) { info("Restore dibatalkan: " + await galat(aman), "gagal"); b.disabled = false; return; }
+  simpanBerkas(await aman.blob(), "pengaman-" + namaDari(aman, "backup-ocw.json"));
+  info("Memulihkan database… jangan tutup halaman ini.");
+  var res = await panggil("POST", "/restore?konfirmasi=ya", JSON.stringify(isi));
+  if (!res || !res.ok) {
+    info("Restore gagal: " + await galat(res) + ". Database mungkin dalam keadaan sebagian; ulangi restore atau pulihkan dari berkas pengaman.", "gagal");
+    b.disabled = false; return;
+  }
+  var j = await res.json();
+  info("Restore selesai: " + j.data.tabel + " tabel, " + j.data.baris + " baris dipulihkan.", "ok");
+  $("paham").checked = false;
+});
+
+$("b-keluar").addEventListener("click", function () { token = ""; isi = null; location.reload(); });
+</script>
+</body>
+</html>

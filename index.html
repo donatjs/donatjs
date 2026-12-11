@@ -18,12 +18,12 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M 6 17 L 2 17 L 2 12 C 2 -2 22 -2 22 12 C 22 20 14 22 12 22 L 7 22 L 7 12 C 7 5 17 5 17 12 C 17 15 14 17 12 17 L 11 17 L 11 14 L 12 14 C 13 14 14 13 14 12 C 14 9 10 9 10 12 L 10 19 L 12 19 C 14 19 19 17 19 12 C 19 2 5 2 5 12 L 5 14 L 6 14 Z'/%3E%3C/svg%3E">
 
 <!-- Gaya: pustaka dulu, gaya aplikasi terakhir -->
-<link rel="stylesheet" href="https://kit.donat.id/svg/svg.css?v=2026-11-30b">
-<link rel="stylesheet" href="https://kit.donat.id/donat/donat.css?v=2026-11-30b">
-<link rel="stylesheet" href="https://kit.donat.id/donat/tabs.css?v=2026-11-30b">
-<link rel="stylesheet" href="https://kit.donat.id/style.css?v=2026-11-30b">
+<link rel="stylesheet" href="https://js.donat.id/kit/svg/svg.css?v=2026-11-30b">
+<link rel="stylesheet" href="https://js.donat.id/kit/donat/donat.css?v=2026-11-30b">
+<link rel="stylesheet" href="https://js.donat.id/kit/donat/tabs.css?v=2026-11-30b">
+<link rel="stylesheet" href="https://js.donat.id/kit/style.css?v=2026-11-30b">
 <!-- cetak.css sengaja setelah style.css (@page bernama dok) -->
-<link rel="stylesheet" href="https://kit.donat.id/cetak/cetak.css?v=2026-11-30b">
+<link rel="stylesheet" href="https://js.donat.id/kit/cetak/cetak.css?v=2026-11-30b">
 </head>
 <body>
 
@@ -36,6 +36,7 @@
 <p>OCW-PBO</p>
 </div>
 <!-- menu.js mengisi menu utama dari menuData (config.js) -->
+<div id="auth-box"></div>
 <ul id="leftmenu">
 </ul>
 <div class="sidebar-footer">Open Courseware PBO<br>Dibangun dengan DonatJS (mode dataset)</div>
@@ -49,25 +50,27 @@
 </div>
 
 <!-- Kerangka DonatJS dari kit bersama -->
-<script src="https://kit.donat.id/donat/donat.js?v=2026-11-30b" defer></script>
-<script src="https://kit.donat.id/dataset.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/donat/donat.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/dataset.js?v=2026-11-30b" defer></script>
 <!-- Data aplikasi: ocw.data.js = skema dan isi tabel; config.js = identitas, halaman, hitungan, cetak, laporan, beranda, menu -->
 <script src="ocw.data.js?v=2026-11-30b" defer></script>
 <script src="config.js?v=2026-11-30b" defer></script>
-<script src="https://kit.donat.id/svg/svg.data.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/svg/svg.data.js?v=2026-11-30b" defer></script>
 <!-- Router dan ikon -->
-<script src="https://kit.donat.id/script.js?v=2026-11-30b" defer></script>
-<script src="https://kit.donat.id/svg/svg.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/script.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/svg/svg.js?v=2026-11-30b" defer></script>
 <!-- Komponen bersama (urutan penting: app.js, hitung.js sebelum crud.js) -->
-<script src="https://kit.donat.id/app.js?v=2026-11-30b" defer></script>
-<script src="https://kit.donat.id/hitung.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/app.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/hitung.js?v=2026-11-30b" defer></script>
 <!-- Modul halaman -->
-<script src="https://kit.donat.id/crud.js?v=2026-11-30b" defer></script>
-<script src="https://kit.donat.id/cetak/cetak.js?v=2026-11-30b" defer></script>
-<script src="https://kit.donat.id/laporan.js?v=2026-11-30b" defer></script>
-<script src="https://kit.donat.id/beranda.js?v=2026-11-30b" defer></script>
-<script src="https://kit.donat.id/notif.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/crud.js?v=2026-11-30b" defer></script>
+<!-- Login multi peran (auth.js): setelah app.js dan crud.js karena membungkus ui.baris dan d.service.req -->
+<script src="https://js.donat.id/kit/auth.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/cetak/cetak.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/laporan.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/beranda.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/notif.js?v=2026-11-30b" defer></script>
 <!-- Menu sidebar -->
-<script src="https://kit.donat.id/menu.js?v=2026-11-30b" defer></script>
+<script src="https://js.donat.id/kit/menu.js?v=2026-11-30b" defer></script>
 </body>
 </html>

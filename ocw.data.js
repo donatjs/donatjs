@@ -1,9 +1,14 @@
 // ocw.data.js - skema dan data contoh OCW-PBO (helper _T ada di dataset.js kit).
 // MODE DEVELOP: 2 record per tabel. Naikkan datasetVersi bila skema berubah.
+// pengguna = akun dan peran login (auth.js, appAkses di config.js); peserta_id menautkan akun mahasiswa ke peserta.
 // Relasi: modul -> bagian. soal dan hasil -> ujian. hasil dan sertifikat -> peserta dan ujian.
-var datasetVersi = "2026-12-10a";
+var datasetVersi = "2026-12-11a";
 
 var dataset = {
+  // pengguna: peran admin | dosen | mahasiswa; peserta_id kosong untuk non-mahasiswa. Kata sandi TIDAK disimpan di sini (auth.js).
+  pengguna: _T("nama|email|peran:option:admin,dosen,mahasiswa|peserta_id:ref:peserta", [
+    ["Administrator", "admin@example.com", "admin", ""], ["Budi Santoso", "budi@example.com", "mahasiswa", 1]]),
+
   // kurikulum: 4 bagian, 16 pertemuan (modul)
   bagian: _T("kode|nama|urutan:number|status:option:Aktif,Nonaktif", [
     ["B1", "Fondasi OOP", 1, "Aktif"], ["B2", "Pewarisan, Abstraksi, dan UTS", 2, "Aktif"]]),

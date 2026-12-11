@@ -7,6 +7,7 @@ var appInfo = {
   "organisasi": "Open Courseware PBO",
   "deskripsi": "Open courseware Pemrograman Berorientasi Objek: kurikulum 16 pertemuan, ujian, hasil, dan sertifikat dari satu dataset.",
   "prefix": "ocwpbo",
+  "login": true,
   "warna": {"Terbit": "#2e9e5b", "Dibuka": "#e0a100", "Lulus": "#2e9e5b", "Remedial": "#e0a100", "Dicabut": "#d64545"},
   "kop": {
     "logo": "",
@@ -24,21 +25,42 @@ var appInfo = {
   }
 };
 
-/* appDb = koneksi database Cloudflare D1 lewat API bersama (modul api/, tidak diubah).
+/* appDb = koneksi database Cloudflare D1 lewat API bersama (modul api/, tidak diubah kodenya).
    Data saja. JANGAN taruh JWT_SECRET, ADMIN_USER, atau ADMIN_PASS di sini: berkas ini dikirim ke browser.
-   Token didapat saat runtime dari POST {apiUrl}/auth/login, lalu dikirim sebagai "Authorization: Bearer <token>".
    binding, database dan databaseId harus sama dengan [[d1_databases]] di api/wrangler.toml.
    tabel = daftar tabel aplikasi ini; semuanya harus masuk ALLOWED_TABLES di wrangler.toml API.
-   Skema: skema.sql. Endpoint API: GET/POST /:tabel, GET/PUT/DELETE /:tabel/:id. */
+   Skema: skema.sql. Endpoint API: POST {apiUrl}{login}; GET/POST /:tabel; GET/PUT/DELETE /:tabel/:id (Authorization: Bearer <token>). */
 var appDb = {
   "jenis": "d1",
-  "apiUrl": "https://cf-api.GANTI-SUBDOMAIN.workers.dev",
+  "apiUrl": "https://api.donatjs.workers.dev",
   "login": "/auth/login",
+  "worker": "api",
   "binding": "DB",
-  "database": "cf-api",
-  "databaseId": "003854de-0497-4c79-b2a0-e8f6a28daffb",
+  "database": "ocw",
+  "databaseId": "0b6678bb-0b56-4fa8-b6fd-0373e223ef4d",
   "skema": "skema.sql",
-  "tabel": ["bagian", "modul", "peserta", "ujian", "soal", "hasil", "sertifikat"]
+  "tabel": ["pengguna", "bagian", "modul", "peserta", "ujian", "soal", "hasil", "sertifikat"]
+};
+
+/* appAkses = login multi peran (auth.js). Peran akun = kolom "peran" pada baris tabel pengguna yang emailnya sama dengan email login.
+   Peran: admin (semua menu), dosen (kelola kurikulum, ujian, hasil, sertifikat; tanpa Pengguna), mahasiswa (baca saja; hanya data miliknya).
+   Hanya pembatas antarmuka, bukan keamanan (lihat README-akses.md). Akun baru dari Daftar otomatis berperan "bawaan". */
+var appAkses = {
+  "tb": "pengguna", "email": "email", "peran": "peran", "bawaan": "mahasiswa",
+  "aturan": {
+    "admin": {"menu": "*", "profil": {"jabatan": "Administrator", "unit": "Program Studi"}},
+    "dosen": {
+      "menu": ["beranda", "dashboard", "profil", "m_bagian-m_bagian", "m_modul-m_modul", "m_peserta-m_peserta", "m_ujian-m_ujian", "m_hasil-m_hasil", "m_sertifikat-m_sertifikat", "lap-modul", "lap-nilai", "lap-sertifikat"],
+      "profil": {"jabatan": "Dosen Pengampu", "unit": "Program Studi"}
+    },
+    "mahasiswa": {
+      "menu": ["beranda", "profil", "m_modul-m_modul", "m_hasil-m_hasil", "m_sertifikat-m_sertifikat"],
+      "baca": true, "milik": "peserta_id",
+      "baris": {"hasil": "peserta_id", "sertifikat": "peserta_id", "soal": "-"},
+      "lingkup": "Hanya nilai dan sertifikat milik sendiri.",
+      "profil": {"jabatan": "Mahasiswa, NIM {nim}", "unit": "Peserta OCW-PBO"}
+    }
+  }
 };
 
 var appModul = {
@@ -47,6 +69,7 @@ var appModul = {
   "m_peserta": {"tb":"peserta","judul":"Peserta","sub":"Mahasiswa peserta mata kuliah","cols":["nim","nama","email","status"]},
   "m_ujian": {"tb":"ujian","judul":"Ujian","sub":"UTS dan UAS; soal dan hasil ada di tab","cols":["kode","nama","jenis","mulai","passing","#jml_soal","status"],"alur":["Draft","Dibuka","Selesai"],"anak":[{"tb":"soal","cols":["pertanyaan","kunci"]},{"tb":"hasil","cols":["peserta_id","tgl","nilai","status"]}]},
   "m_hasil": {"tb":"hasil","judul":"Hasil Ujian","sub":"Nilai peserta per ujian (diisi manual)","cols":["ujian_id","peserta_id","tgl","nilai","status"]},
+  "m_pengguna": {"tb":"pengguna","judul":"Pengguna","sub":"Akun login dan perannya (admin, dosen, mahasiswa)","cols":["nama","email","peran","peserta_id","status"]},
   "m_sertifikat": {"tb":"sertifikat","judul":"Sertifikat","sub":"Registri sertifikat; cari nomor untuk verifikasi","cols":["nomor","peserta_id","ujian_id","nilai","tgl","status"]}
 };
 
@@ -92,7 +115,7 @@ var appBeranda = {
 };
 
 var menuData = {
-  "rute": { "beranda": "beranda/beranda/1", "dashboard": "beranda/dashboard/1", "profil": "beranda/profil/1", "m_bagian-m_bagian": "m_bagian/m_bagian/1", "m_modul-m_modul": "m_modul/m_modul/1", "m_peserta-m_peserta": "m_peserta/m_peserta/1", "m_ujian-m_ujian": "m_ujian/m_ujian/1", "m_hasil-m_hasil": "m_hasil/m_hasil/1", "m_sertifikat-m_sertifikat": "m_sertifikat/m_sertifikat/1", "lap-modul": "lap/modul/semua", "lap-nilai": "lap/nilai/semua", "lap-sertifikat": "lap/sertifikat/semua" },
+  "rute": { "beranda": "beranda/beranda/1", "dashboard": "beranda/dashboard/1", "profil": "beranda/profil/1", "m_bagian-m_bagian": "m_bagian/m_bagian/1", "m_modul-m_modul": "m_modul/m_modul/1", "m_peserta-m_peserta": "m_peserta/m_peserta/1", "m_ujian-m_ujian": "m_ujian/m_ujian/1", "m_hasil-m_hasil": "m_hasil/m_hasil/1", "m_sertifikat-m_sertifikat": "m_sertifikat/m_sertifikat/1", "m_pengguna-m_pengguna": "m_pengguna/m_pengguna/1", "lap-modul": "lap/modul/semua", "lap-nilai": "lap/nilai/semua", "lap-sertifikat": "lap/sertifikat/semua" },
   "nav": [
     {"id":1,"parent_id":0,"slot":1,"nama":"Beranda","singkat":"Beranda","deskripsi":"","url":"beranda","ikon":"house"},
     {"id":2,"parent_id":0,"slot":3,"nama":"Dashboard","singkat":"Dashboard","deskripsi":"Ringkasan data","url":"dashboard","ikon":"menu"},
@@ -109,6 +132,7 @@ var menuData = {
     {"id":13,"parent_id":12,"nama":"Modul per Bagian","singkat":"Modul","deskripsi":"Jumlah modul dan durasi","url":"lap-modul","ikon":""},
     {"id":14,"parent_id":12,"nama":"Nilai per Ujian","singkat":"Nilai","deskripsi":"Nilai per ujian, chip kelulusan","url":"lap-nilai","ikon":""},
     {"id":15,"parent_id":12,"nama":"Sertifikat per Bulan","singkat":"Per Bulan","deskripsi":"Penerbitan sertifikat","url":"lap-sertifikat","ikon":""},
+    {"id":17,"parent_id":9,"nama":"Pengguna","singkat":"Pengguna","deskripsi":"Akun dan peran login","url":"m_pengguna-m_pengguna","ikon":""},
     {"id":16,"parent_id":0,"slot":5,"nama":"Profil","singkat":"Profil","deskripsi":"Akun dan hak akses","url":"profil","ikon":"person"}
   ]
 };

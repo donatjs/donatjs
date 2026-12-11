@@ -32,7 +32,7 @@ var appInfo = {
    Skema dan akun awal: skema.sql. Login: POST {apiUrl}{login} {email, password} -> token Bearer; peran dari tabel pengguna. */
 var appDb = {
   "jenis": "d1",
-  "apiUrl": "https://api.donatjs.workers.dev",
+  "apiUrl": "https://ocwapi.donat.id",
   "login": "/auth/login",
   "worker": "api",
   "binding": "DB",

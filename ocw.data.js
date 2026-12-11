@@ -1,13 +1,17 @@
 // ocw.data.js - skema dan data contoh OCW-PBO (helper _T ada di dataset.js kit).
-// MODE DEVELOP: 2 record per tabel. Naikkan datasetVersi bila skema berubah.
+// MODE DEVELOP: 2 record per tabel (pengguna: 3, satu per peran). Naikkan datasetVersi bila skema berubah.
 // pengguna = akun dan peran login (auth.js, appAkses di config.js); peserta_id menautkan akun mahasiswa ke peserta.
 // Relasi: modul -> bagian. soal dan hasil -> ujian. hasil dan sertifikat -> peserta dan ujian.
-var datasetVersi = "2026-12-11a";
+var datasetVersi = "2026-12-11b";
 
 var dataset = {
-  // pengguna: peran admin | dosen | mahasiswa; peserta_id kosong untuk non-mahasiswa. Kata sandi TIDAK disimpan di sini (auth.js).
-  pengguna: _T("nama|email|peran:option:admin,dosen,mahasiswa|peserta_id:ref:peserta", [
-    ["Administrator", "admin@example.com", "admin", ""], ["Budi Santoso", "budi@example.com", "mahasiswa", 1]]),
+  // pengguna: login multi peran (admin | dosen | mahasiswa); peserta_id kosong untuk non-mahasiswa.
+  // "sandi" hanya kolom form: dikirim ke API, di-hash di server (sandi_salt, sandi_hash di D1), tidak pernah dibaca kembali.
+  // Kosongkan sandi saat ubah pengguna = password tidak berubah.
+  pengguna: _T("nama|email|peran:option:admin,dosen,mahasiswa|peserta_id:ref:peserta|sandi", [
+    ["Administrator", "admin@example.com", "admin", "", ""],
+    ["Dosen Pengampu", "dosen@example.com", "dosen", "", ""],
+    ["Budi Santoso", "budi@example.com", "mahasiswa", 1, ""]]),
 
   // kurikulum: 4 bagian, 16 pertemuan (modul)
   bagian: _T("kode|nama|urutan:number|status:option:Aktif,Nonaktif", [

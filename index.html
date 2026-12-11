@@ -64,7 +64,9 @@
 <script src="https://js.donat.id/kit/hitung.js?v=2026-11-30b" defer></script>
 <!-- Modul halaman -->
 <script src="https://js.donat.id/kit/crud.js?v=2026-11-30b" defer></script>
-<!-- Login multi peran (auth.js): setelah app.js dan crud.js karena membungkus ui.baris dan d.service.req -->
+<!-- Penghubung ke API Cloudflare D1 (api.js, di folder aplikasi): sebelum auth.js -->
+<script src="api.js?v=2026-12-11b" defer></script>
+<!-- Login multi peran (auth.js): setelah app.js, crud.js, dan api.js karena membungkus ui.baris dan d.service.req -->
 <script src="https://js.donat.id/kit/auth.js?v=2026-11-30b" defer></script>
 <script src="https://js.donat.id/kit/cetak/cetak.js?v=2026-11-30b" defer></script>
 <script src="https://js.donat.id/kit/laporan.js?v=2026-11-30b" defer></script>

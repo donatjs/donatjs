@@ -25,11 +25,11 @@ var appInfo = {
   }
 };
 
-/* appDb = koneksi database Cloudflare D1 lewat API bersama (modul api/, tidak diubah kodenya).
-   Data saja. JANGAN taruh JWT_SECRET, ADMIN_USER, atau ADMIN_PASS di sini: berkas ini dikirim ke browser.
-   binding, database dan databaseId harus sama dengan [[d1_databases]] di api/wrangler.toml.
-   tabel = daftar tabel aplikasi ini; semuanya harus masuk ALLOWED_TABLES di wrangler.toml API.
-   Skema: skema.sql. Endpoint API: POST {apiUrl}{login}; GET/POST /:tabel; GET/PUT/DELETE /:tabel/:id (Authorization: Bearer <token>). */
+/* appDb = koneksi database Cloudflare D1 lewat API bersama (api/, Worker "api"). Data saja.
+   Dibaca api.js (folder aplikasi ini): memuat tabel dari D1 setelah login dan mengirim tulisan lewat REST.
+   JANGAN taruh JWT_SECRET atau password di sini: berkas ini dikirim ke browser.
+   database dan databaseId harus sama dengan [[d1_databases]] di api/wrangler.toml; tabel harus masuk ALLOWED_TABLES di sana.
+   Skema dan akun awal: skema.sql. Login: POST {apiUrl}{login} {email, password} -> token Bearer; peran dari tabel pengguna. */
 var appDb = {
   "jenis": "d1",
   "apiUrl": "https://api.donatjs.workers.dev",
@@ -44,7 +44,8 @@ var appDb = {
 
 /* appAkses = login multi peran (auth.js). Peran akun = kolom "peran" pada baris tabel pengguna yang emailnya sama dengan email login.
    Peran: admin (semua menu), dosen (kelola kurikulum, ujian, hasil, sertifikat; tanpa Pengguna), mahasiswa (baca saja; hanya data miliknya).
-   Hanya pembatas antarmuka, bukan keamanan (lihat README-akses.md). Akun baru dari Daftar otomatis berperan "bawaan". */
+   Menu dan saringan baris di sini hanya tampilan; hak akses sebenarnya ditegakkan server (ACL di api/wrangler.toml, harus selaras dengan aturan ini).
+   Akun dibuat admin di halaman Pengguna (kolom Sandi); pendaftaran mandiri dinonaktifkan oleh api.js. */
 var appAkses = {
   "tb": "pengguna", "email": "email", "peran": "peran", "bawaan": "mahasiswa",
   "aturan": {

@@ -24,6 +24,23 @@ var appInfo = {
   }
 };
 
+/* appDb = koneksi database Cloudflare D1 lewat API bersama (modul api/, tidak diubah).
+   Data saja. JANGAN taruh JWT_SECRET, ADMIN_USER, atau ADMIN_PASS di sini: berkas ini dikirim ke browser.
+   Token didapat saat runtime dari POST {apiUrl}/auth/login, lalu dikirim sebagai "Authorization: Bearer <token>".
+   binding, database dan databaseId harus sama dengan [[d1_databases]] di api/wrangler.toml.
+   tabel = daftar tabel aplikasi ini; semuanya harus masuk ALLOWED_TABLES di wrangler.toml API.
+   Skema: skema.sql. Endpoint API: GET/POST /:tabel, GET/PUT/DELETE /:tabel/:id. */
+var appDb = {
+  "jenis": "d1",
+  "apiUrl": "https://cf-api.GANTI-SUBDOMAIN.workers.dev",
+  "login": "/auth/login",
+  "binding": "DB",
+  "database": "cf-api",
+  "databaseId": "003854de-0497-4c79-b2a0-e8f6a28daffb",
+  "skema": "skema.sql",
+  "tabel": ["bagian", "modul", "peserta", "ujian", "soal", "hasil", "sertifikat"]
+};
+
 var appModul = {
   "m_bagian": {"tb":"bagian","judul":"Bagian","sub":"Empat bagian kurikulum; modul ada di tab","cols":["kode","nama","urutan","#jml_modul","status"],"anak":[{"tb":"modul","cols":["kode","nama","pertemuan","durasi","status"]}]},
   "m_modul": {"tb":"modul","judul":"Modul","sub":"Pertemuan kuliah dan ringkasan materi","cols":["kode","nama","bagian_id","pertemuan","durasi","status"],"alur":["Draft","Terbit"]},

@@ -106,6 +106,10 @@
     var A = window.auth; if (!A) { return Promise.resolve(); }
     A.login = async function (ev) {
       ev.preventDefault();
+      try { return await masuk(ev); }
+      catch (e) { console.error('Login error:', e); A.msg('Gagal memproses login: ' + (e && e.message ? e.message : e)); A.refreshCap(); return false; }
+    };
+    var masuk = async function (ev) {
       var left = A.lockLeft();
       if (left > 0) { A.msg('Terlalu banyak percobaan. Coba lagi dalam ' + left + ' detik.'); return false; }
       if (!A.checkCap()) { return false; }
@@ -123,7 +127,9 @@
       A.db.set('auth_session', { email: String(j.data.user.email).toLowerCase(), name: j.data.user.nama, at: Date.now() });
       var ok = await api.muat();
       if (!ok) { api.simpan(''); A.db.del('auth_session'); return false; }
-      navigate(A.izin('beranda', 'dashboard') ? A.rute.setelah : A.rute.beranda);
+      // auth.izin ada di kit terbaru; bila kit di server masih lama, jatuh ke beranda (aman untuk semua peran)
+      var tujuan = (typeof A.izin === 'function' && A.izin('beranda', 'dashboard')) ? A.rute.setelah : A.rute.beranda;
+      navigate(tujuan);
       return false;
     };
     var keluar = A.logout;
